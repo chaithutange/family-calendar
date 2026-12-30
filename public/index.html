@@ -33,7 +33,6 @@ body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg
 .upnext{text-align:right;max-width:240px}
 .upnext .unlabel{display:block;font-size:11px;font-weight:700;color:#9a8a80;text-transform:uppercase;letter-spacing:1px}
 .upnext .untext{display:block;font-size:16px;font-weight:700;color:#5c5049;line-height:1.25;margin-top:2px}
-#dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 2s ease;z-index:9999}
 .weather{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.6);padding:10px 15px;border-radius:14px}
 .weather .ico{font-size:25px}
 .weather .temp{font-size:23px;font-weight:800;color:#5c5049}
@@ -86,7 +85,6 @@ body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg
 <div class="legend" id="legend"></div>
 <div class="cal"><div class="cal-head" id="chead"></div><div class="cal-body" id="cbody"></div></div>
 <div class="tag" id="tag"></div>
-<div id="dim"></div>
 
 <script>
 const DOT={coral:"#E79A85",blue:"#6FA6D6",green:"#8FC077",amber:"#E6B55C",purple:"#A98BD6"};
@@ -173,12 +171,6 @@ function updateUpNext(){
   el.textContent = `${dayPart}${fmtTime(up.startMin)} · ${up.title}`;
 }
 
-function updateDim(){
-  const el=document.getElementById('dim'); if(!el) return;
-  const h=Math.floor(nowLocalMin()/60);
-  el.style.opacity = (h>=22 || h<6) ? '0.5' : '0'; // dim 10pm–6am
-}
-
 async function keepAwake(){
   try{ if('wakeLock' in navigator){ await navigator.wakeLock.request('screen');
     document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') navigator.wakeLock.request('screen').catch(()=>{}); }); } }catch(e){}
@@ -189,7 +181,7 @@ function tickClocks(){
   const cl=window.__clocks||[], local=cl[0]||{tz:_tz};
   const le=document.getElementById('clk-local'); if(le) le.textContent=fmtClockSec(local.tz);
   document.getElementById('today').textContent=new Intl.DateTimeFormat('en-US',{timeZone:_tz,weekday:'long',month:'long',day:'numeric'}).format(new Date());
-  updateDim(); updateUpNext();
+  updateUpNext();
 }
 setInterval(tickClocks,1000);
 
