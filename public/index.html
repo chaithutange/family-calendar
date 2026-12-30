@@ -20,28 +20,28 @@
 html,body{height:100%}
 body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding:22px;display:flex;flex-direction:column;gap:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.topbar{display:flex;flex-direction:column;background:linear-gradient(120deg,#FBE4D6 0%,#F7E1EA 55%,#ECE6F6 100%);border-radius:18px;padding:14px 20px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.topbar{display:flex;flex-direction:column;background:#D7E6F6;border-radius:18px;padding:14px 20px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
-.msgbar{display:none;overflow:hidden;white-space:nowrap;margin-top:10px;border-top:1px solid rgba(120,80,60,.14);padding-top:9px}
+.msgbar{display:none;overflow:hidden;white-space:nowrap;margin-top:10px;border-top:1px solid rgba(39,71,103,.18);padding-top:9px}
 .msgbar.on{display:block}
-.msgtrack{display:inline-block;padding-left:100%;animation:marq 16s linear infinite;font-size:17px;font-weight:800;color:#9a4f3a}
+.msgtrack{display:inline-block;padding-left:100%;animation:marq 16s linear infinite;font-size:17px;font-weight:800;color:#27456A}
 @keyframes marq{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .hleft{display:flex;align-items:center;gap:16px;min-width:0}
-.pic{width:150px;height:90px;border-radius:14px;overflow:hidden;flex-shrink:0;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.pic{width:150px;height:90px;border-radius:14px;overflow:hidden;flex-shrink:0;box-shadow:0 1px 6px rgba(0,0,0,.12)}
 .pic svg,.pic img{width:100%;height:100%;object-fit:cover;display:block}
-.brand h1{font-size:28px;font-weight:800;letter-spacing:-.5px;color:#4b4039}
+.brand h1{font-size:28px;font-weight:800;letter-spacing:-.5px;color:#274767}
 .dateline{display:flex;align-items:center;gap:11px;margin-top:4px;flex-wrap:wrap}
-.dateline .date{font-size:21px;font-weight:800;color:#5c5049}
-.dsep{color:#c6b4a7;font-weight:700}
-.localtime{font-size:21px;font-weight:800;color:#5c5049;font-variant-numeric:tabular-nums}
+.dateline .date{font-size:21px;font-weight:800;color:#2f557a}
+.dsep{color:#93aecb;font-weight:700}
+.localtime{font-size:21px;font-weight:800;color:#2f557a;font-variant-numeric:tabular-nums}
 .hright{display:flex;align-items:center;gap:20px}
 .upnext{text-align:right;max-width:240px}
-.upnext .unlabel{display:block;font-size:11px;font-weight:700;color:#9a8a80;text-transform:uppercase;letter-spacing:1px}
-.upnext .untext{display:block;font-size:16px;font-weight:700;color:#5c5049;line-height:1.25;margin-top:2px}
-.weather{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.6);padding:10px 15px;border-radius:14px}
+.upnext .unlabel{display:block;font-size:11px;font-weight:700;color:#557899;text-transform:uppercase;letter-spacing:1px}
+.upnext .untext{display:block;font-size:16px;font-weight:700;color:#274767;line-height:1.25;margin-top:2px}
+.weather{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.65);padding:10px 15px;border-radius:14px}
 .weather .ico{font-size:25px}
-.weather .temp{font-size:23px;font-weight:800;color:#5c5049}
-.weather .cond{font-size:12px;color:#8a7f78;font-weight:600}
+.weather .temp{font-size:23px;font-weight:800;color:#274767}
+.weather .cond{font-size:12px;color:#557899;font-weight:600}
 .legend{display:flex;gap:8px;flex-wrap:wrap}
 .pill{display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.04)}
 .dot{width:10px;height:10px;border-radius:50%}
