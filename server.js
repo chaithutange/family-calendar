@@ -109,6 +109,7 @@ async function refresh() {
 
   cache = {
     title: cfg.title || 'Our Family',
+    bannerImage: cfg.bannerImage || '',
     clocks: cfg.clocks || [],
     people: cfg.calendars.map(c => ({ name: c.name, color: c.color })),
     dayStartHour: cfg.dayStartHour || 6,
