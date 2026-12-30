@@ -1,0 +1,20 @@
+{
+  "title": "Our Family",
+  "timezone": "America/New_York",
+  "port": 8081,
+  "refreshMinutes": 1,
+  "dayStartHour": 6,
+  "dayEndHour": 22,
+  "weather": { "lat": 33.749, "lon": -84.388, "label": "Atlanta", "units": "imperial" },
+  "clocks": [
+    { "label": "Atlanta", "tz": "America/New_York" },
+    { "label": "India", "tz": "Asia/Kolkata" }
+  ],
+  "calendars": [
+    { "name": "Chaithanya", "color": "coral", "url": "PASTE_ICAL_OR_ICLOUD_URL_HERE" },
+    { "name": "Partner", "color": "blue", "url": "" },
+    { "name": "Kids", "color": "green", "url": "" },
+    { "name": "Home", "color": "amber", "url": "" },
+    { "name": "Family", "color": "purple", "url": "" }
+  ]
+}

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F1EB; --card:#FFFFFF; --ink:#3B3A36; --muted:#9A968C; --line:#EFEBE3;
+  --coral-b:#FBD9D0; --coral-t:#B5543B;
+  --blue-b:#CFE4F3; --blue-t:#2F6BA0;
+  --green-b:#D9EBCE; --green-t:#4E8A42;
+  --amber-b:#FBE7C4; --amber-t:#A9781C;
+  --purple-b:#E7DCF3; --purple-t:#6E4FA0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding:22px;display:flex;flex-direction:column;gap:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.brand h1{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.brand .date{font-size:15px;color:var(--muted);font-weight:600;margin-top:2px}
+.info{display:flex;align-items:center;gap:22px}
+.clocks{display:flex;gap:20px}
+.clock{text-align:right}
+.clock .city{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.clock .time{font-size:23px;font-weight:800;line-height:1.1}
+.weather{display:flex;align-items:center;gap:10px;background:var(--card);padding:10px 16px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.weather .ico{font-size:26px}
+.weather .temp{font-size:24px;font-weight:800}
+.weather .cond{font-size:12px;color:var(--muted);font-weight:600}
+.legend{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.dot{width:10px;height:10px;border-radius:50%}
+.cal{flex:1;display:flex;flex-direction:column;background:var(--card);border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.05);overflow:hidden;min-height:0}
+.cal-head{display:grid;grid-template-columns:52px repeat(7,1fr)}
+.hcell{padding:9px 6px;text-align:center;border-left:1px solid var(--line);min-height:0}
+.hcell:first-child{border-left:0}
+.hcell .dn{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.hcell .dd{font-size:18px;font-weight:800}
+.hcell.today .dd{color:#C65D3B}
+.hcell.today{background:#FBF1EC}
+.allday{display:flex;flex-direction:column;gap:2px;margin-top:3px}
+.allday .ad{font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-body{flex:1;display:grid;grid-template-columns:52px repeat(7,1fr);min-height:0}
+.gutter{position:relative;border-top:1px solid var(--line)}
+.hlabel{position:absolute;right:6px;transform:translateY(-50%);font-size:10px;font-weight:700;color:var(--muted)}
+.daycol{position:relative;border-left:1px solid var(--line);border-top:1px solid var(--line);overflow:hidden}
+.daycol.today{background:#FDF7F4}
+.gl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.ev{position:absolute;border-radius:9px;padding:4px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.ev .t{font-size:11px;font-weight:700;opacity:.85}
+.ev .n{font-size:15px;font-weight:700;line-height:1.22}
+.ev .loc{font-size:12px;font-weight:600;opacity:.82;line-height:1.2;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coral{background:var(--coral-b);color:var(--coral-t)}
+.blue{background:var(--blue-b);color:var(--blue-t)}
+.green{background:var(--green-b);color:var(--green-t)}
+.amber{background:var(--amber-b);color:var(--amber-t)}
+.purple{background:var(--purple-b);color:var(--purple-t)}
+.tag{position:fixed;right:10px;bottom:7px;font-size:11px;color:var(--muted);font-weight:600;opacity:.7}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><h1 id="title">Our Family</h1><div class="date" id="today">—</div></div>
+  <div class="info">
+    <div class="clocks" id="clocks"></div>
+    <div class="weather"><span class="ico" id="wx-ico">⛅</span><div><span class="temp" id="wx-temp">—</span><div class="cond" id="wx-cond">—</div></div></div>
+  </div>
+</header>
+<div class="legend" id="legend"></div>
+<div class="cal"><div class="cal-head" id="chead"></div><div class="cal-body" id="cbody"></div></div>
+<div class="tag" id="tag"></div>
+
+<script>
+const DOT={coral:"#E79A85",blue:"#6FA6D6",green:"#8FC077",amber:"#E6B55C",purple:"#A98BD6"};
+const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const WX={0:["☀️","Clear"],1:["🌤️","Mostly clear"],2:["⛅","Partly cloudy"],3:["☁️","Cloudy"],
+  45:["🌫️","Fog"],48:["🌫️","Fog"],51:["🌦️","Drizzle"],53:["🌦️","Drizzle"],55:["🌦️","Drizzle"],
+  61:["🌧️","Rain"],63:["🌧️","Rain"],65:["🌧️","Heavy rain"],71:["❄️","Snow"],73:["❄️","Snow"],75:["❄️","Snow"],
+  80:["🌦️","Showers"],81:["🌦️","Showers"],82:["⛈️","Heavy showers"],95:["⛈️","Thunderstorm"],96:["⛈️","Thunderstorm"],99:["⛈️","Thunderstorm"]};
+
+function localKey(d){const p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ(),year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).reduce((a,x)=>(a[x.type]=x.value,a),{});return `${p.year}-${p.month}-${p.day}`}
+let _tz='America/New_York'; function TZ(){return _tz}
+function fmtClock(tz){return new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true}).format(new Date())}
+function fmtTime(min){let h=Math.floor(min/60),m=min%60;const ap=h<12?'AM':'PM';h=h%12||12;return m?`${h}:${String(m).padStart(2,'0')} ${ap}`:`${h} ${ap}`}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+// side-by-side layout for overlapping events (greedy columns)
+function layoutDay(evs){
+  evs.sort((a,b)=>a.startMin-b.startMin||b.endMin-a.endMin);
+  const colEnds=[];
+  evs.forEach(e=>{let i=0;for(;i<colEnds.length;i++){if(e.startMin>=colEnds[i]){break}}e._col=i;colEnds[i]=e.endMin});
+  evs.forEach(e=>{let m=e._col;evs.forEach(f=>{if(f!==e&&f.startMin<e.endMin&&f.endMin>e.startMin)m=Math.max(m,f._col)});e._cols=m+1});
+  return evs;
+}
+
+function render(data){
+  _tz=data.timezone||'America/New_York';
+  const DS=(data.dayStartHour||6), DE=(data.dayEndHour||22), total=(DE-DS)*60;
+  const pct=min=>((min-DS*60)/total*100);
+  document.getElementById('title').textContent=data.title||'Our Family';
+  document.getElementById('legend').innerHTML=(data.people||[]).map(p=>`<span class="pill"><span class="dot" style="background:${DOT[p.color]||'#ccc'}"></span>${p.name}</span>`).join('');
+
+  // clocks
+  const clocks=(data.clocks&&data.clocks.length?data.clocks:[{label:'Local',tz:_tz}]);
+  document.getElementById('clocks').innerHTML=clocks.map((c,i)=>`<div class="clock"><span class="city">${c.label}</span><span class="time" id="clk${i}">–</span></div>`).join('');
+  window.__clocks=clocks;
+
+  // weather
+  if(data.weather){const w=WX[data.weather.code]||["⛅",""];document.getElementById('wx-ico').textContent=w[0];document.getElementById('wx-temp').textContent=data.weather.temp+'°';document.getElementById('wx-cond').textContent=w[1];}
+
+  // group events by day
+  const byDay={}; (data.events||[]).forEach(e=>{(byDay[e.dateKey]=byDay[e.dateKey]||[]).push(e)});
+
+  const chead=document.getElementById('chead'), cbody=document.getElementById('cbody');
+  chead.innerHTML='<div class="hcell"></div>'; cbody.innerHTML='';
+  // gutter
+  let gut='<div class="gutter">';
+  for(let h=DS;h<=DE;h++){const lab=h===12?'12p':h<12?h+'a':(h-12)+'p';gut+=`<div class="hlabel" style="top:${pct(h*60)}%">${lab}</div>`;}
+  cbody.insertAdjacentHTML('beforeend',gut+'</div>');
+
+  const now=new Date(), start=new Date(now); start.setDate(now.getDate()-now.getDay());
+  const todayKey=localKey(now);
+  for(let i=0;i<7;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i);
+    const key=localKey(d), isToday=key===todayKey, evs=byDay[key]||[];
+    const allday=evs.filter(e=>e.allDay).map(e=>`<div class="ad ${e.color}">${esc(e.title)}</div>`).join('');
+    chead.insertAdjacentHTML('beforeend',`<div class="hcell ${isToday?'today':''}"><div class="dn">${DN[i]}</div><div class="dd">${d.getDate()}</div><div class="allday">${allday}</div></div>`);
+    let col=`<div class="daycol ${isToday?'today':''}">`;
+    for(let h=DS+1;h<DE;h++) col+=`<div class="gl" style="top:${pct(h*60)}%"></div>`;
+    const timed=layoutDay(evs.filter(e=>!e.allDay));
+    timed.forEach(e=>{
+      const top=Math.max(0,pct(e.startMin)), hgt=Math.max(2.6,pct(e.endMin)-pct(e.startMin));
+      const w=100/e._cols, left=e._col*w;
+      const loc=e.location?`<div class="loc">${esc(e.location)}</div>`:'';
+      col+=`<div class="ev ${e.color}" style="top:${top}%;height:${hgt}%;left:calc(${left}% + 2px);width:calc(${w}% - 4px)"><div class="t">${fmtTime(e.startMin)}</div><div class="n">${esc(e.title)}</div>${loc}</div>`;
+    });
+    cbody.insertAdjacentHTML('beforeend',col+'</div>');
+  }
+  document.getElementById('tag').textContent = data._sample ? 'Sample data — connect your calendars in config.json' : '';
+  tickClocks();
+}
+
+function tickClocks(){
+  (window.__clocks||[]).forEach((c,i)=>{const el=document.getElementById('clk'+i); if(el) el.textContent=fmtClock(c.tz);});
+  document.getElementById('today').textContent=new Intl.DateTimeFormat('en-US',{timeZone:_tz,weekday:'long',month:'long',day:'numeric'}).format(new Date());
+}
+setInterval(tickClocks,1000);
+
+// ---- sample data (used only when the backend isn't reachable, e.g. the design preview) ----
+function sampleData(){
+  const now=new Date(), start=new Date(now); start.setDate(now.getDate()-now.getDay());
+  const key=i=>{const d=new Date(start);d.setDate(start.getDate()+i);return new Intl.DateTimeFormat('en-CA').format(d)};
+  const toMin=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
+  const raw={0:[["09:00","10:30","Temple visit","amber"],["17:00","18:00","Meal prep","blue"]],
+    1:[["06:30","07:30","Gym","coral"],["17:00","18:00","Maths class","green"]],
+    2:[["10:00","11:00","Team sync","blue"],["16:00","17:00","English class","green"]],
+    3:[["11:00","12:00","Grocery run","amber"],["15:00","16:00","Dentist","coral"]],
+    4:[["16:00","17:00","Art class","green"],["19:30","21:00","Date night","purple"]],
+    5:[["14:00","15:30","Project deadline","coral"],["20:00","21:00","Movie night","amber"]],
+    6:[["11:00","13:00","Cricket","blue"],["19:00","19:30","Grandma call","purple"]]};
+  const events=[];
+  for(let i=0;i<7;i++)(raw[i]||[]).forEach(([s,e,n,c])=>events.push({color:c,title:n,dateKey:key(i),startMin:toMin(s),endMin:toMin(e),allDay:false}));
+  return {_sample:true,title:"Our Family",timezone:"America/New_York",dayStartHour:6,dayEndHour:22,
+    clocks:[{label:"Atlanta",tz:"America/New_York"},{label:"India",tz:"Asia/Kolkata"}],
+    people:[{name:"Chaithanya",color:"coral"},{name:"Partner",color:"blue"},{name:"Kids",color:"green"},{name:"Home",color:"amber"},{name:"Family",color:"purple"}],
+    weather:{temp:54,code:2},events};
+}
+
+async function load(){
+  try{
+    const r=await fetch('api/data',{cache:'no-store'});
+    if(!r.ok) throw new Error('bad status');
+    const d=await r.json();
+    if(!d.people) throw new Error('no data');
+    render(d);
+  }catch(e){
+    render(sampleData()); // backend unreachable → show the design with sample data
+  }
+}
+load();
+setInterval(load, 5*60*1000); // refresh from backend every 5 min
+</script>
+</body>
+</html>
