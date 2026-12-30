@@ -9,19 +9,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F4F1EB; --card:#FFFFFF; --ink:#3B3A36; --muted:#9A968C; --line:#EFEBE3;
-  --coral-b:#FBD9D0; --coral-t:#B5543B;
-  --blue-b:#CFE4F3; --blue-t:#2F6BA0;
-  --green-b:#D9EBCE; --green-t:#4E8A42;
-  --amber-b:#FBE7C4; --amber-t:#A9781C;
-  --purple-b:#E7DCF3; --purple-t:#6E4FA0;
+  --bg:#F4F7FC; --card:#FFFFFF; --ink:#2B3340; --muted:#8793A6; --line:#E7EBF1;
+  --coral-b:#F6BCA8; --coral-t:#9A3A1E;
+  --blue-b:#AFD4F3; --blue-t:#1E5E99;
+  --green-b:#BBE3A6; --green-t:#2C6B2A;
+  --amber-b:#F6D98F; --amber-t:#8A5E10;
+  --purple-b:#D4BEF2; --purple-t:#5A3E9E;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding:22px;display:flex;flex-direction:column;gap:14px;cursor:none}
 *{cursor:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.topbar{display:flex;flex-direction:column;background:#D7E6F6;border-radius:18px;padding:14px 20px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.topbar{display:flex;flex-direction:column;background:#BBD6F4;border-radius:18px;padding:14px 20px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
 .msgbar{display:none;overflow:hidden;white-space:nowrap;margin-top:10px;border-top:1px solid rgba(39,71,103,.18);padding-top:9px}
 .msgbar.on{display:block}
@@ -52,7 +52,7 @@ body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg
 .hcell:first-child{border-left:0}
 .hcell .dn{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 .hcell .dd{font-size:18px;font-weight:800}
-.hcell.today .dd{color:#C65D3B}
+.hcell.today .dd{color:#D9603A}
 .hcell.today{background:#FBF1EC}
 .allday{display:flex;flex-direction:column;gap:2px;margin-top:3px}
 .allday .ad{font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -60,7 +60,7 @@ body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg
 .gutter{position:relative;border-top:1px solid var(--line)}
 .hlabel{position:absolute;right:6px;transform:translateY(-50%);font-size:10px;font-weight:700;color:var(--muted)}
 .daycol{position:relative;border-left:1px solid var(--line);border-top:1px solid var(--line);overflow:hidden}
-.daycol.today{background:#FDF7F4}
+.daycol.today{background:#FFF1EC}
 .gl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
 .ev{position:absolute;border-radius:9px;padding:4px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .ev .t{font-size:11px;font-weight:700;opacity:.85}
@@ -96,7 +96,7 @@ body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg
 <div class="tag" id="tag"></div>
 
 <script>
-const DOT={coral:"#E79A85",blue:"#6FA6D6",green:"#8FC077",amber:"#E6B55C",purple:"#A98BD6"};
+const DOT={coral:"#E0694A",blue:"#3B8ED6",green:"#5BA85F",amber:"#D99A2B",purple:"#8A63C7"};
 const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const WX={0:["☀️","Clear"],1:["🌤️","Mostly clear"],2:["⛅","Partly cloudy"],3:["☁️","Cloudy"],
   45:["🌫️","Fog"],48:["🌫️","Fog"],51:["🌦️","Drizzle"],53:["🌦️","Drizzle"],55:["🌦️","Drizzle"],
