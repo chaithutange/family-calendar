@@ -5,7 +5,7 @@
   "refreshMinutes": 1,
   "dayStartHour": 6,
   "dayEndHour": 22,
-  "weather": { "lat": 33.749, "lon": -84.388, "label": "Atlanta", "units": "imperial" },
+  "weather": { "lat": 34.2073, "lon": -84.1402, "label": "Cumming", "units": "imperial" },
   "clocks": [
     { "label": "Atlanta", "tz": "America/New_York" },
     { "label": "India", "tz": "Asia/Kolkata" }
