@@ -20,18 +20,23 @@
 html,body{height:100%}
 body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding:22px;display:flex;flex-direction:column;gap:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
-.brand h1{font-size:30px;font-weight:800;letter-spacing:-.5px}
-.brand .date{font-size:15px;color:var(--muted);font-weight:600;margin-top:2px}
-.info{display:flex;align-items:center;gap:22px}
-.clocks{display:flex;gap:20px}
-.clock{text-align:right}
-.clock .city{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
-.clock .time{font-size:23px;font-weight:800;line-height:1.1}
-.weather{display:flex;align-items:center;gap:10px;background:var(--card);padding:10px 16px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-.weather .ico{font-size:26px}
-.weather .temp{font-size:24px;font-weight:800}
-.weather .cond{font-size:12px;color:var(--muted);font-weight:600}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(120deg,#FBE4D6 0%,#F7E1EA 55%,#ECE6F6 100%);border-radius:18px;padding:14px 20px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.hleft{display:flex;align-items:center;gap:16px;min-width:0}
+.pic{width:150px;height:90px;border-radius:14px;overflow:hidden;flex-shrink:0;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.pic svg,.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{font-size:28px;font-weight:800;letter-spacing:-.5px;color:#4b4039}
+.dateline{display:flex;align-items:center;gap:11px;margin-top:4px;flex-wrap:wrap}
+.dateline .date{font-size:21px;font-weight:800;color:#5c5049}
+.dsep{color:#c6b4a7;font-weight:700}
+.localtime{font-size:21px;font-weight:800;color:#5c5049;font-variant-numeric:tabular-nums}
+.hright{display:flex;align-items:center;gap:20px}
+.awayclock{text-align:right}
+.awayclock .city{display:block;font-size:11px;font-weight:700;color:#9a8a80;text-transform:uppercase;letter-spacing:1px}
+.awayclock .t2{font-size:22px;font-weight:800;color:#5c5049;line-height:1.1}
+.weather{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.6);padding:10px 15px;border-radius:14px}
+.weather .ico{font-size:25px}
+.weather .temp{font-size:23px;font-weight:800;color:#5c5049}
+.weather .cond{font-size:12px;color:#8a7f78;font-weight:600}
 .legend{display:flex;gap:8px;flex-wrap:wrap}
 .pill{display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.04)}
 .dot{width:10px;height:10px;border-radius:50%}
@@ -65,9 +70,15 @@ body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><h1 id="title">Our Family</h1><div class="date" id="today">—</div></div>
-  <div class="info">
-    <div class="clocks" id="clocks"></div>
+  <div class="hleft">
+    <div class="pic" id="pic"><svg viewBox="0 0 150 90" xmlns="http://www.w3.org/2000/svg"><rect width="150" height="90" fill="#FEF4E9"/><circle cx="117" cy="26" r="13" fill="#F6C56B"/><path d="M0 60 Q38 43 78 57 Q112 68 150 53 L150 90 L0 90 Z" fill="#CFE8C6"/><path d="M0 73 Q46 57 94 71 Q122 80 150 69 L150 90 L0 90 Z" fill="#A9D7AE"/></svg></div>
+    <div class="brand">
+      <h1 id="title">Our Family</h1>
+      <div class="dateline"><span class="date" id="today">—</span><span class="dsep">·</span><span class="localtime" id="clk-local">–</span></div>
+    </div>
+  </div>
+  <div class="hright">
+    <div class="awayclock" id="awayclock"><span class="city" id="away-city">India</span><span class="t2" id="clk-away">–</span></div>
     <div class="weather"><span class="ico" id="wx-ico">⛅</span><div><span class="temp" id="wx-temp">—</span><div class="cond" id="wx-cond">—</div></div></div>
   </div>
 </header>
@@ -86,6 +97,7 @@ const WX={0:["☀️","Clear"],1:["🌤️","Mostly clear"],2:["⛅","Partly clo
 function localKey(d){const p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ(),year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).reduce((a,x)=>(a[x.type]=x.value,a),{});return `${p.year}-${p.month}-${p.day}`}
 let _tz='America/New_York'; function TZ(){return _tz}
 function fmtClock(tz){return new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true}).format(new Date())}
+function fmtClockSec(tz){return new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date())}
 function fmtTime(min){let h=Math.floor(min/60),m=min%60;const ap=h<12?'AM':'PM';h=h%12||12;return m?`${h}:${String(m).padStart(2,'0')} ${ap}`:`${h} ${ap}`}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 // side-by-side layout for overlapping events (greedy columns)
@@ -104,10 +116,13 @@ function render(data){
   document.getElementById('title').textContent=data.title||'Our Family';
   document.getElementById('legend').innerHTML=(data.people||[]).map(p=>`<span class="pill"><span class="dot" style="background:${DOT[p.color]||'#ccc'}"></span>${p.name}</span>`).join('');
 
-  // clocks
+  // clocks (clock[0]=local, shown with seconds by the date; clock[1]=away) + optional banner image
   const clocks=(data.clocks&&data.clocks.length?data.clocks:[{label:'Local',tz:_tz}]);
-  document.getElementById('clocks').innerHTML=clocks.map((c,i)=>`<div class="clock"><span class="city">${c.label}</span><span class="time" id="clk${i}">–</span></div>`).join('');
   window.__clocks=clocks;
+  const aw=document.getElementById('awayclock');
+  if(clocks[1]){document.getElementById('away-city').textContent=clocks[1].label;aw.style.display='';}
+  else{aw.style.display='none';}
+  if(data.bannerImage){document.getElementById('pic').innerHTML=`<img src="${esc(data.bannerImage)}" alt="">`;}
 
   // weather
   if(data.weather){const w=WX[data.weather.code]||["⛅",""];document.getElementById('wx-ico').textContent=w[0];document.getElementById('wx-temp').textContent=data.weather.temp+'°';document.getElementById('wx-cond').textContent=w[1];}
@@ -145,7 +160,9 @@ function render(data){
 }
 
 function tickClocks(){
-  (window.__clocks||[]).forEach((c,i)=>{const el=document.getElementById('clk'+i); if(el) el.textContent=fmtClock(c.tz);});
+  const cl=window.__clocks||[], local=cl[0]||{tz:_tz};
+  const le=document.getElementById('clk-local'); if(le) le.textContent=fmtClockSec(local.tz);
+  const ae=document.getElementById('clk-away'); if(ae) ae.textContent=cl[1]?fmtClock(cl[1].tz):'';
   document.getElementById('today').textContent=new Intl.DateTimeFormat('en-US',{timeZone:_tz,weekday:'long',month:'long',day:'numeric'}).format(new Date());
 }
 setInterval(tickClocks,1000);
