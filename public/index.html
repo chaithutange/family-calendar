@@ -63,9 +63,10 @@ body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg
 .daycol.today{background:#FFF1EC}
 .gl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
 .ev{position:absolute;border-radius:9px;padding:4px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.ev .t{font-size:11px;font-weight:700;opacity:.85}
-.ev .n{font-size:15px;font-weight:700;line-height:1.22}
-.ev .loc{font-size:12px;font-weight:600;opacity:.82;line-height:1.2;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .hd{display:flex;align-items:baseline;gap:6px;line-height:1.18}
+.ev .t{font-size:10.5px;font-weight:700;opacity:.85;flex-shrink:0}
+.ev .n{font-size:13px;font-weight:700;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ev .loc{font-size:11px;font-weight:600;opacity:.82;line-height:1.2;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .coral{background:var(--coral-b);color:var(--coral-t)}
 .blue{background:var(--blue-b);color:var(--blue-t)}
 .green{background:var(--green-b);color:var(--green-t)}
@@ -163,7 +164,7 @@ function render(data){
       const top=Math.max(0,pct(e.startMin)), hgt=Math.max(2.6,pct(e.endMin)-pct(e.startMin));
       const w=100/e._cols, left=e._col*w;
       const loc=e.location?`<div class="loc">${esc(e.location)}</div>`:'';
-      col+=`<div class="ev ${e.color}" style="top:${top}%;height:${hgt}%;left:calc(${left}% + 2px);width:calc(${w}% - 4px)"><div class="t">${fmtTime(e.startMin)}</div><div class="n">${esc(e.title)}</div>${loc}</div>`;
+      col+=`<div class="ev ${e.color}" style="top:${top}%;height:calc(${hgt}% - 3px);left:calc(${left}% + 2px);width:calc(${w}% - 4px)"><div class="hd"><span class="t">${fmtTime(e.startMin)}</span><span class="n">${esc(e.title)}</span></div>${loc}</div>`;
     });
     cbody.insertAdjacentHTML('beforeend',col+'</div>');
   }

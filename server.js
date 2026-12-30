@@ -96,12 +96,13 @@ async function fetchWeather() {
 async function fetchMessage() {
   if (!cfg.messageTopic) return '';
   try {
-    const r = await fetch(`https://ntfy.sh/${encodeURIComponent(cfg.messageTopic)}/json?poll=1&since=12h`);
+    const r = await fetch(`https://ntfy.sh/${encodeURIComponent(cfg.messageTopic)}/json?poll=1&since=35m`);
     const text = await r.text();
+    const cutoff = Math.floor(Date.now()/1000) - 30*60; // auto-clear after 30 min
     let msg = '';
     for (const ln of text.trim().split('\n')) {
       if (!ln) continue;
-      try { const o = JSON.parse(ln); if (o.event === 'message' && o.message) msg = o.message; } catch (_) {}
+      try { const o = JSON.parse(ln); if (o.event === 'message' && o.message && (o.time||0) >= cutoff) msg = o.message; } catch (_) {}
     }
     msg = msg.trim();
     if (msg.toLowerCase() === 'clear') return '';
