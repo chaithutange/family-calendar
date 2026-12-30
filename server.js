@@ -92,6 +92,26 @@ async function fetchWeather() {
   }
 }
 
+// Pull the latest family message from a private ntfy.sh topic (free relay, reachable from anywhere).
+async function fetchMessage() {
+  if (!cfg.messageTopic) return '';
+  try {
+    const r = await fetch(`https://ntfy.sh/${encodeURIComponent(cfg.messageTopic)}/json?poll=1&since=12h`);
+    const text = await r.text();
+    let msg = '';
+    for (const ln of text.trim().split('\n')) {
+      if (!ln) continue;
+      try { const o = JSON.parse(ln); if (o.event === 'message' && o.message) msg = o.message; } catch (_) {}
+    }
+    msg = msg.trim();
+    if (msg.toLowerCase() === 'clear') return '';
+    return msg;
+  } catch (e) {
+    cache.errors.push('message: ' + e.message);
+    return cache.message || '';
+  }
+}
+
 async function refresh() {
   const now = new Date();
   const weekStart = new Date(now);
@@ -106,10 +126,12 @@ async function refresh() {
     events = events.concat(await fetchCalendar(cal, weekStart, weekEnd));
   }
   const weather = await fetchWeather();
+  const message = await fetchMessage();
 
   cache = {
     title: cfg.title || 'Our Family',
     bannerImage: cfg.bannerImage || '',
+    message,
     clocks: cfg.clocks || [],
     people: cfg.calendars.map(c => ({ name: c.name, color: c.color })),
     dayStartHour: cfg.dayStartHour || 6,
