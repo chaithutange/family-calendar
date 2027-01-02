@@ -12,7 +12,26 @@ const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf
 const TZ = cfg.timezone || 'America/New_York';
 const PORT = process.env.PORT || cfg.port || 8080;
 
+// ---- kid dashboard settings (toggles, math, countdowns, brightness) ----
+const KIDS_FILE = path.join(__dirname, 'kids.json');
+const KIDS_DEFAULT = {
+  features: { math: true, countdown: true, word: true, fact: true, wear: true },
+  math: { ops: ['x', '/'], timerSec: 30, max: 500 },
+  countdowns: [],
+  brightness: 100
+};
+function readKids() {
+  try { return Object.assign({}, KIDS_DEFAULT, JSON.parse(fs.readFileSync(KIDS_FILE, 'utf8'))); }
+  catch (_) { return Object.assign({}, KIDS_DEFAULT); }
+}
+function writeKids(k) {
+  try { fs.writeFileSync(KIDS_FILE, JSON.stringify(k, null, 2)); }
+  catch (e) { console.error('[kids] write failed:', e.message); }
+}
+let kids = readKids();
+
 const app = express();
+app.use(express.json());
 let cache = { people: [], events: [], weather: null, updated: 0, errors: [] };
 
 // Local date + minutes-since-midnight for a Date, in the configured timezone.
@@ -145,6 +164,21 @@ async function refresh() {
 }
 
 app.get('/api/data', (req, res) => res.json(cache));
+
+// kid settings: read + update (the control page posts here)
+app.get('/api/kids', (req, res) => res.json(kids));
+app.post('/api/kids', (req, res) => {
+  const b = req.body || {};
+  if (b.features) kids.features = Object.assign({}, kids.features, b.features);
+  if (b.math) kids.math = Object.assign({}, kids.math, b.math);
+  if (Array.isArray(b.countdowns)) kids.countdowns = b.countdowns.slice(0, 12);
+  if (typeof b.brightness === 'number') kids.brightness = Math.max(15, Math.min(100, b.brightness));
+  writeKids(kids);
+  res.json(kids);
+});
+// phone control page at a clean URL
+app.get('/control', (req, res) => res.sendFile(path.join(__dirname, 'public', 'control.html')));
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 refresh();

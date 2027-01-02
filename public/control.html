@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Chaithra's Wall — Control</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#EEF2F7;color:#24303f;padding:0 0 40px}
+.top{background:#3B6FB0;color:#fff;padding:20px 18px 18px;text-align:center;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.top h1{font-size:19px;font-weight:800}
+.top p{font-size:12px;opacity:.85;margin-top:2px}
+.saved{position:absolute;right:14px;top:20px;font-size:12px;font-weight:800;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:999px;opacity:0;transition:opacity .25s}
+.saved.show{opacity:1}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+.sec{font-size:12px;font-weight:800;letter-spacing:1px;color:#8793a6;text-transform:uppercase;margin:20px 4px 10px}
+.card{background:#fff;border:1px solid #E3E8F0;border-radius:14px;padding:6px 14px;box-shadow:0 1px 5px rgba(30,51,80,.05)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:14px 2px;border-bottom:1px solid #F0F3F8;font-size:16px;font-weight:700}
+.row:last-child{border-bottom:0}
+.sw{width:52px;height:30px;border-radius:999px;position:relative;flex-shrink:0;transition:background .2s;cursor:pointer}
+.sw.on{background:#53b374}.sw.off{background:#c9cfd8}
+.sw i{position:absolute;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .18s,right .18s}
+.sw.on i{left:25px}.sw.off i{left:3px}
+.slabel{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px 4px;font-size:16px;font-weight:700}
+.slabel .v{color:#3B6FB0;font-weight:800;font-size:18px}
+input[type=range]{width:100%;margin:6px 0 16px;accent-color:#3B6FB0;height:28px}
+.ops{display:flex;gap:8px;padding:12px 2px}
+.op{flex:1;text-align:center;padding:14px 0;border-radius:11px;font-size:22px;font-weight:800;border:2px solid #E3E8F0;background:#fff;color:#aab2bf;cursor:pointer;user-select:none}
+.op.sel{background:#6E4FA0;color:#fff;border-color:#6E4FA0}
+.cd{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid #F0F3F8;font-size:15px;font-weight:700}
+.cd:last-child{border-bottom:0}
+.cd .x{color:#c0566a;font-weight:800;font-size:18px;padding:2px 8px;cursor:pointer}
+.cd .dd{color:#6E4FA0;font-weight:800}
+.addrow{display:flex;gap:8px;padding:12px 2px 6px;flex-wrap:wrap}
+.addrow input{flex:1;min-width:120px;padding:12px;border:1px solid #D7DEE8;border-radius:10px;font-size:15px}
+.addrow input[type=date]{min-width:140px}
+.btn{background:#6E4FA0;color:#fff;border:none;font-weight:800;font-size:15px;padding:12px 18px;border-radius:10px;cursor:pointer}
+.btn.block{width:100%;margin:8px 0 4px}
+.hint{font-size:12px;color:#97a0b0;padding:4px 4px 0;line-height:1.4}
+.bval{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Chaithra's Wall</h1>
+  <p>Control panel</p>
+  <span class="saved" id="saved">Saved ✓</span>
+</div>
+<div class="wrap">
+
+  <div class="sec">Show on the wall</div>
+  <div class="card" id="features"></div>
+
+  <div class="sec">Screen brightness</div>
+  <div class="card">
+    <div class="slabel">Brightness <span class="v"><span id="brval">100</span>%</span></div>
+    <input type="range" id="bright" min="15" max="100" step="5" value="100">
+    <div class="hint">Dims the wall screen (handy in the evening).</div>
+  </div>
+
+  <div class="sec">Math challenge</div>
+  <div class="card">
+    <div class="ops" id="ops">
+      <div class="op" data-op="+">+</div>
+      <div class="op" data-op="-">&minus;</div>
+      <div class="op" data-op="x">&times;</div>
+      <div class="op" data-op="/">&divide;</div>
+    </div>
+    <div class="slabel">Seconds per question <span class="v"><span id="secval">30</span>s</span></div>
+    <input type="range" id="secs" min="5" max="60" step="5" value="30">
+    <div class="slabel">Numbers up to <span class="v bval" id="maxval">500</span></div>
+    <input type="range" id="maxn" min="20" max="500" step="10" value="500">
+    <div class="hint">Whole-number answers only (e.g. 300 ÷ 5, 48 + 27). Multiplication uses tables up to 12.</div>
+  </div>
+
+  <div class="sec">Countdowns</div>
+  <div class="card">
+    <div id="cdlist"></div>
+    <div class="addrow">
+      <input id="cdname" placeholder="Name (e.g. Birthday)" maxlength="28">
+      <input id="cddate" type="date">
+      <button class="btn" id="cdadd">Add</button>
+    </div>
+  </div>
+
+  <div class="hint" style="text-align:center;margin-top:22px">Changes appear on the wall within a few seconds.</div>
+</div>
+
+<script>
+const FEAT=[["math","Math challenge"],["countdown","Countdowns"],["word","Word of the day"],["fact","Did you know?"],["wear","What to wear"]];
+let state={features:{},math:{ops:["x","/"],timerSec:30,max:500},countdowns:[],brightness:100};
+let saveTimer=null;
+
+function flashSaved(){const s=document.getElementById('saved');s.classList.add('show');clearTimeout(s._t);s._t=setTimeout(()=>s.classList.remove('show'),1100);}
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    try{await fetch('/api/kids',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)});flashSaved();}catch(e){}
+  },250);
+}
+
+function renderFeatures(){
+  const el=document.getElementById('features');
+  el.innerHTML=FEAT.map(([k,lab])=>`<div class="row">${lab}<span class="sw ${state.features[k]?'on':'off'}" data-k="${k}"><i></i></span></div>`).join('');
+  el.querySelectorAll('.sw').forEach(sw=>sw.onclick=()=>{const k=sw.dataset.k;state.features[k]=!state.features[k];renderFeatures();save();});
+}
+function renderOps(){document.querySelectorAll('#ops .op').forEach(op=>{const on=state.math.ops.includes(op.dataset.op);op.classList.toggle('sel',on);op.onclick=()=>{const o=op.dataset.op;const i=state.math.ops.indexOf(o);if(i>=0){if(state.math.ops.length>1)state.math.ops.splice(i,1);}else state.math.ops.push(o);renderOps();save();};});}
+function renderCountdowns(){
+  const el=document.getElementById('cdlist');
+  const today=new Date();today.setHours(12,0,0,0);
+  if(!state.countdowns.length){el.innerHTML='<div class="cd" style="color:#9aa;font-weight:600">None yet — add one below.</div>';}
+  else el.innerHTML=state.countdowns.map((c,i)=>{const d=new Date(c.date+'T12:00:00');const days=Math.round((d-today)/86400000);const lbl=days<0?'past':days===0?'Today!':days===1?'1 day':days+' days';return `<div class="cd">${c.label} <span><span class="dd">${lbl}</span> <span class="x" data-i="${i}">✕</span></span></div>`;}).join('');
+  el.querySelectorAll('.x').forEach(x=>x.onclick=()=>{state.countdowns.splice(+x.dataset.i,1);renderCountdowns();save();});
+}
+
+document.getElementById('bright').oninput=e=>{state.brightness=+e.target.value;document.getElementById('brval').textContent=e.target.value;save();};
+document.getElementById('secs').oninput=e=>{state.math.timerSec=+e.target.value;document.getElementById('secval').textContent=e.target.value;save();};
+document.getElementById('maxn').oninput=e=>{state.math.max=+e.target.value;document.getElementById('maxval').textContent=e.target.value;save();};
+document.getElementById('cdadd').onclick=()=>{const n=document.getElementById('cdname').value.trim();const d=document.getElementById('cddate').value;if(!n||!d)return;state.countdowns.push({label:n,date:d});document.getElementById('cdname').value='';document.getElementById('cddate').value='';renderCountdowns();save();};
+
+async function init(){
+  try{const r=await fetch('/api/kids',{cache:'no-store'});if(r.ok){const k=await r.json();state=Object.assign(state,k);state.features=k.features||{};state.math=Object.assign({ops:["x","/"],timerSec:30,max:500},k.math||{});state.countdowns=k.countdowns||[];state.brightness=typeof k.brightness==='number'?k.brightness:100;}}catch(e){}
+  document.getElementById('bright').value=state.brightness;document.getElementById('brval').textContent=state.brightness;
+  document.getElementById('secs').value=state.math.timerSec;document.getElementById('secval').textContent=state.math.timerSec;
+  document.getElementById('maxn').value=state.math.max;document.getElementById('maxval').textContent=state.math.max;
+  renderFeatures();renderOps();renderCountdowns();
+}
+init();
+</script>
+</body>
+</html>

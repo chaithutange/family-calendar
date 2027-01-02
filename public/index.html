@@ -106,6 +106,28 @@ body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg
 .amber{background:var(--amber-b);color:var(--amber-t)}
 .purple{background:var(--purple-b);color:var(--purple-t)}
 .tag{position:fixed;right:10px;bottom:7px;font-size:11px;color:var(--muted);font-weight:600;opacity:.7}
+.stage{flex:1;display:flex;gap:14px;min-height:0}
+.rail{width:360px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto}
+.rail.hidden{display:none}
+.kcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px rgba(30,51,80,.05)}
+.kcard.hidden{display:none}
+.klab{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.kcard.math{background:linear-gradient(135deg,#6E4FA0,#8A63C7);border:none;color:#fff;box-shadow:0 8px 22px rgba(110,79,160,.28)}
+.kcard.math .klab{color:#E7DAFB}
+.mq{font-size:38px;font-weight:800;text-align:center;letter-spacing:1px;margin:8px 0 14px;min-height:46px}
+.mq.reveal{color:#FFE69A}
+.mbar{height:9px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden}
+.mfill{height:100%;width:100%;background:#FFD66B;border-radius:999px}
+.mmeta{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#EADBFB;margin-top:9px}
+.cdrow{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;color:var(--ink);padding:4px 0}
+.cdrow b{color:#6E4FA0;font-size:16px}
+.wtw{font-size:15px;font-weight:700;color:var(--ink);line-height:1.4}
+.wtw b{color:#C65D3B}
+.wword{font-size:25px;font-weight:800;color:#3B6FB0}
+.wpron{font-size:14px;font-weight:700;color:var(--muted);margin-top:2px}
+.wdef{font-size:13.5px;color:#455;margin-top:5px;line-height:1.4}
+.wex{font-size:13px;color:#8793A6;font-style:italic;margin-top:3px}
+.factx{font-size:14px;color:#334;line-height:1.45}
 </style>
 </head>
 <body>
@@ -128,7 +150,16 @@ body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg
   <div class="msgbar" id="msgbar"><span class="msgtrack" id="msgtrack"></span></div>
 </header>
 <div class="legend" id="legend"></div>
+<div class="stage">
 <div class="cal"><div class="cal-head" id="chead"></div><div class="cal-body" id="cbody"></div></div>
+<aside class="rail" id="rail">
+  <div class="kcard math hidden" id="k-math"><div class="klab">Daily Math Challenge</div><div class="mq" id="mq">—</div><div class="mbar"><div class="mfill" id="mfill"></div></div><div class="mmeta"><span id="mstat">Get ready…</span><span id="mcount"></span></div></div>
+  <div class="kcard hidden" id="k-countdown"><div class="klab">Countdowns</div><div id="cdlist"></div></div>
+  <div class="kcard hidden" id="k-wear"><div class="klab">What to wear today</div><div class="wtw" id="wtw">—</div></div>
+  <div class="kcard hidden" id="k-word"><div class="klab">Word of the day</div><div class="wword" id="wword">—</div><div class="wpron" id="wpron"></div><div class="wdef" id="wdef"></div><div class="wex" id="wex"></div></div>
+  <div class="kcard hidden" id="k-fact"><div class="klab">Did you know?</div><div class="factx" id="factx">—</div></div>
+</aside>
+</div>
 <div class="tag" id="tag"></div>
 
 <script>
@@ -165,6 +196,7 @@ function render(data){
   const clocks=(data.clocks&&data.clocks.length?data.clocks:[{label:'Local',tz:_tz}]);
   window.__clocks=clocks;
   window.__events=data.events||[];
+  window.__wx=data.weather||null; refreshWear();
   if(data.bannerImage){document.getElementById('pic').innerHTML=`<img src="${esc(data.bannerImage)}" alt="">`;}
 
   // weather in both °F and °C
@@ -259,6 +291,139 @@ function sampleData(){
     people:[{name:"Chaithanya",color:"coral"},{name:"Partner",color:"blue"},{name:"Kids",color:"green"},{name:"Home",color:"amber"},{name:"Family",color:"purple"}],
     weather:{temp:54,code:2},events};
 }
+
+// ================= Kid dashboard: widgets + math game + control =================
+const WORDS=[
+{w:"Brilliant",p:"BRIL-yuhnt",pos:"adjective",d:"Very clever, or very bright.",e:"What a brilliant idea!"},
+{w:"Curious",p:"KYOOR-ee-uhs",pos:"adjective",d:"Wanting to learn or know more.",e:"She was curious about bugs."},
+{w:"Gigantic",p:"jy-GAN-tik",pos:"adjective",d:"Really, really big.",e:"The whale is gigantic!"},
+{w:"Gentle",p:"JEN-tuhl",pos:"adjective",d:"Soft and kind.",e:"Be gentle with the puppy."},
+{w:"Brave",p:"brayv",pos:"adjective",d:"Ready to face something scary.",e:"The brave girl climbed high."},
+{w:"Journey",p:"JUR-nee",pos:"noun",d:"A trip from one place to another.",e:"We had a long journey home."},
+{w:"Whisper",p:"WIS-pur",pos:"verb",d:"To speak very softly.",e:"Please whisper in the library."},
+{w:"Grateful",p:"GRAYT-fuhl",pos:"adjective",d:"Feeling thankful.",e:"I'm grateful for my friends."},
+{w:"Sparkle",p:"SPAR-kuhl",pos:"verb",d:"To shine with little flashes of light.",e:"The stars sparkle at night."},
+{w:"Enormous",p:"ih-NOR-muhs",pos:"adjective",d:"Very large.",e:"An enormous dinosaur!"},
+{w:"Clever",p:"KLEV-ur",pos:"adjective",d:"Quick to understand; smart.",e:"A clever plan."},
+{w:"Wander",p:"WON-dur",pos:"verb",d:"To walk around with no set path.",e:"We wandered through the park."},
+{w:"Delicious",p:"dih-LISH-uhs",pos:"adjective",d:"Tasting very good.",e:"The cake was delicious."},
+{w:"Honest",p:"ON-ist",pos:"adjective",d:"Telling the truth.",e:"She gave an honest answer."},
+{w:"Imagine",p:"ih-MAJ-in",pos:"verb",d:"To picture something in your mind.",e:"Imagine you can fly."},
+{w:"Ancient",p:"AYN-shuhnt",pos:"adjective",d:"Very, very old.",e:"Ancient pyramids."},
+{w:"Fragile",p:"FRAJ-uhl",pos:"adjective",d:"Easily broken.",e:"Glass is fragile."},
+{w:"Cozy",p:"KOH-zee",pos:"adjective",d:"Warm and comfy.",e:"A cozy blanket."},
+{w:"Marvelous",p:"MAR-vuh-luhs",pos:"adjective",d:"Wonderful; amazing.",e:"A marvelous show!"},
+{w:"Puzzle",p:"PUZ-uhl",pos:"noun",d:"A game or problem to solve.",e:"She finished the puzzle."},
+{w:"Generous",p:"JEN-ur-uhs",pos:"adjective",d:"Happy to share and give.",e:"A generous friend."},
+{w:"Triumph",p:"TRY-umf",pos:"noun",d:"A big win or success.",e:"Winning was a triumph."},
+{w:"Shimmer",p:"SHIM-ur",pos:"verb",d:"To shine with a soft, wavy light.",e:"The lake shimmered."},
+{w:"Velocity",p:"vuh-LOS-ih-tee",pos:"noun",d:"How fast something moves.",e:"The rocket's velocity was huge."}
+];
+const FACTS=[
+"An octopus has three hearts and blue blood!",
+"A group of flamingos is called a \"flamboyance.\"",
+"Honey never spoils — it can last thousands of years.",
+"A bolt of lightning is hotter than the surface of the Sun.",
+"Butterflies taste with their feet.",
+"The Eiffel Tower can grow about 15 cm taller on hot days.",
+"Sloths can hold their breath longer than dolphins can.",
+"A day on Venus is longer than its whole year.",
+"Cows have best friends and get stressed when apart.",
+"Sharks are older than trees.",
+"Your nose can remember about 50,000 smells.",
+"A hummingbird's heart can beat over 1,200 times a minute.",
+"Bananas are berries, but strawberries are not!",
+"A blue whale's heart is as big as a small car.",
+"Wombat poop is shaped like little cubes.",
+"There are more stars in the sky than grains of sand on Earth.",
+"A snail can sleep for up to three years.",
+"The smallest bone in your body is inside your ear.",
+"A cloud can weigh more than a million pounds.",
+"Penguins give pebbles as a way of saying 'I like you.'",
+"Octopuses can change color in the blink of an eye.",
+"The Sahara Desert sometimes gets snow.",
+"A shrimp's heart is in its head.",
+"Honeybees can recognize human faces."
+];
+function dayOfYear(){
+  const p=new Intl.DateTimeFormat('en-CA',{timeZone:_tz,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).reduce((a,x)=>(a[x.type]=x.value,a),{});
+  const d=new Date(p.year+'-'+p.month+'-'+p.day+'T12:00:00'), s=new Date(p.year+'-01-01T12:00:00');
+  return Math.round((d-s)/86400000);
+}
+let _kids=null;
+function show(id,on){const el=document.getElementById(id);if(el)el.classList.toggle('hidden',!on);}
+function refreshWear(){ if(_kids&&_kids.features&&_kids.features.wear) renderWear(); }
+
+function applyKids(k){
+  _kids=k; const f=k.features||{};
+  const b=(typeof k.brightness==='number')?k.brightness:100;          // software dim
+  document.documentElement.style.filter = b>=100 ? '' : ('brightness('+(b/100)+')');
+  show('k-math',f.math); show('k-countdown',f.countdown); show('k-wear',f.wear); show('k-word',f.word); show('k-fact',f.fact);
+  document.getElementById('rail').classList.toggle('hidden', !(f.math||f.countdown||f.wear||f.word||f.fact));
+  if(f.word){const W=WORDS[dayOfYear()%WORDS.length];document.getElementById('wword').textContent=W.w;document.getElementById('wpron').textContent='('+W.p+')  ·  '+W.pos;document.getElementById('wdef').textContent=W.d;document.getElementById('wex').textContent='"'+W.e+'"';}
+  if(f.fact){document.getElementById('factx').textContent=FACTS[dayOfYear()%FACTS.length];}
+  if(f.wear) renderWear();
+  if(f.countdown) renderCountdowns(k.countdowns||[]);
+  if(f.math) startMath(k.math||{}); else stopMath();
+}
+function renderWear(){
+  const el=document.getElementById('wtw'); if(!el)return; const w=window.__wx;
+  if(!w||typeof w.temp!=='number'){el.textContent='Checking the weather…';return;}
+  const t=w.temp; let m;
+  if(t<35)m='Freezing — heavy coat, hat and gloves!';
+  else if(t<50)m='Chilly — a warm jacket and a beanie.';
+  else if(t<62)m='Cool — grab a sweater or light jacket.';
+  else if(t<76)m='Just right — a t-shirt is perfect.';
+  else m='Warm — light clothes and bring water!';
+  const c=w.code; if((c>=51&&c<=67)||(c>=80&&c<=82)||c>=95)m+=' Take an umbrella!';
+  else if(c>=71&&c<=77)m+=' It might snow!';
+  el.innerHTML='<b>'+t+'\u00B0F.</b> '+m;
+}
+function renderCountdowns(list){
+  const el=document.getElementById('cdlist'); if(!el)return;
+  const today=new Date(localKey(new Date())+'T12:00:00');
+  const rows=(list||[]).map(c=>({label:c.label,days:Math.round((new Date(c.date+'T12:00:00')-today)/86400000)})).filter(r=>r.days>=0).sort((a,b)=>a.days-b.days);
+  if(!rows.length){el.innerHTML='<div class="cdrow" style="color:#9aa;font-weight:600">Add one from your phone</div>';return;}
+  el.innerHTML=rows.map(r=>`<div class="cdrow">${esc(r.label)} <b>${r.days===0?'Today!':r.days===1?'1 day':r.days+' days'}</b></div>`).join('');
+}
+// ---- math: flash-&-reveal (no input needed) ----
+let _m={phase:'idle',left:0,total:30,ans:0,count:0,day:null,ops:['x','/'],max:500};
+function mathGen(){
+  const ops=_m.ops.length?_m.ops:['x']; const op=ops[Math.floor(Math.random()*ops.length)]; const mx=Math.max(20,_m.max||500); let a,b,txt;
+  if(op==='x'){a=2+Math.floor(Math.random()*11);b=2+Math.floor(Math.random()*11);_m.ans=a*b;txt=a+' \u00D7 '+b;}
+  else if(op==='/'){b=2+Math.floor(Math.random()*8);const q=2+Math.floor(Math.random()*Math.max(2,Math.floor(mx/b)));a=b*q;_m.ans=q;txt=a+' \u00F7 '+b;}
+  else if(op==='+'){a=5+Math.floor(Math.random()*mx);b=5+Math.floor(Math.random()*mx);_m.ans=a+b;txt=a+' + '+b;}
+  else{a=5+Math.floor(Math.random()*mx);b=1+Math.floor(Math.random()*a);_m.ans=a-b;txt=a+' \u2212 '+b;}
+  return txt+' = ?';
+}
+function startMath(cfg){
+  _m.ops=(cfg.ops&&cfg.ops.length)?cfg.ops.slice():['x','/']; _m.total=cfg.timerSec||30; _m.max=cfg.max||500;
+  const today=localKey(new Date()); if(_m.day!==today){_m.day=today;_m.count=0;}
+  if(_m.phase==='idle') nextProblem();
+}
+function stopMath(){ _m.phase='idle'; }
+function nextProblem(){
+  const q=mathGen(); _m.phase='q'; _m.left=_m.total;
+  const mq=document.getElementById('mq'); if(mq){mq.textContent=q;mq.classList.remove('reveal');}
+  const mf=document.getElementById('mfill'); if(mf)mf.style.width='100%';
+  const st=document.getElementById('mstat'); if(st)st.textContent='Solve it! '+_m.left+'s';
+  const mc=document.getElementById('mcount'); if(mc)mc.textContent='Done today: '+_m.count;
+}
+function revealProblem(){
+  _m.phase='reveal'; _m.left=4; _m.count++;
+  const mq=document.getElementById('mq'); if(mq){mq.textContent=mq.textContent.replace('?',_m.ans);mq.classList.add('reveal');}
+  const st=document.getElementById('mstat'); if(st)st.textContent='Answer';
+  const mc=document.getElementById('mcount'); if(mc)mc.textContent='Done today: '+_m.count;
+}
+setInterval(function(){
+  if(_m.phase==='q'){_m.left--;const mf=document.getElementById('mfill');if(mf)mf.style.width=Math.max(0,(_m.left/_m.total)*100)+'%';const st=document.getElementById('mstat');if(st)st.textContent='Solve it! '+Math.max(0,_m.left)+'s';if(_m.left<=0)revealProblem();}
+  else if(_m.phase==='reveal'){_m.left--;if(_m.left<=0)nextProblem();}
+},1000);
+async function loadKids(){
+  try{const r=await fetch('api/kids',{cache:'no-store'});if(r.ok){applyKids(await r.json());return;}}catch(e){}
+  if(!_kids) applyKids({features:{math:true,countdown:true,word:true,fact:true,wear:true},math:{ops:['x','/'],timerSec:30,max:500},countdowns:[],brightness:100});
+}
+loadKids(); setInterval(loadKids, 10*1000);
 
 async function load(){
   try{
