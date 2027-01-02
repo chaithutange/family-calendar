@@ -156,7 +156,7 @@ body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:var(--bg
   <div class="kcard math hidden" id="k-math"><div class="klab">Daily Math Challenge</div><div class="mq" id="mq">—</div><div class="mbar"><div class="mfill" id="mfill"></div></div><div class="mmeta"><span id="mstat">Get ready…</span><span id="mcount"></span></div></div>
   <div class="kcard hidden" id="k-countdown"><div class="klab">Countdowns</div><div id="cdlist"></div></div>
   <div class="kcard hidden" id="k-wear"><div class="klab">What to wear today</div><div class="wtw" id="wtw">—</div></div>
-  <div class="kcard hidden" id="k-word"><div class="klab">Word of the day</div><div class="wword" id="wword">—</div><div class="wpron" id="wpron"></div><div class="wdef" id="wdef"></div><div class="wex" id="wex"></div></div>
+  <div class="kcard hidden" id="k-word"><div class="klab">Word of the hour</div><div class="wword" id="wword">—</div><div class="wpron" id="wpron"></div><div class="wdef" id="wdef"></div><div class="wex" id="wex"></div></div>
   <div class="kcard hidden" id="k-fact"><div class="klab">Did you know?</div><div class="factx" id="factx">—</div></div>
 </aside>
 </div>
@@ -350,6 +350,7 @@ function dayOfYear(){
   const d=new Date(p.year+'-'+p.month+'-'+p.day+'T12:00:00'), s=new Date(p.year+'-01-01T12:00:00');
   return Math.round((d-s)/86400000);
 }
+function hourIndex(len,off){return (Math.floor(Date.now()/3600000)+(off||0))%len;} // changes every hour
 let _kids=null;
 function show(id,on){const el=document.getElementById(id);if(el)el.classList.toggle('hidden',!on);}
 function refreshWear(){ if(_kids&&_kids.features&&_kids.features.wear) renderWear(); }
@@ -360,8 +361,8 @@ function applyKids(k){
   document.documentElement.style.filter = b>=100 ? '' : ('brightness('+(b/100)+')');
   show('k-math',f.math); show('k-countdown',f.countdown); show('k-wear',f.wear); show('k-word',f.word); show('k-fact',f.fact);
   document.getElementById('rail').classList.toggle('hidden', !(f.math||f.countdown||f.wear||f.word||f.fact));
-  if(f.word){const W=WORDS[dayOfYear()%WORDS.length];document.getElementById('wword').textContent=W.w;document.getElementById('wpron').textContent='('+W.p+')  ·  '+W.pos;document.getElementById('wdef').textContent=W.d;document.getElementById('wex').textContent='"'+W.e+'"';}
-  if(f.fact){document.getElementById('factx').textContent=FACTS[dayOfYear()%FACTS.length];}
+  if(f.word){const W=WORDS[hourIndex(WORDS.length)];document.getElementById('wword').textContent=W.w;document.getElementById('wpron').textContent='('+W.p+')  ·  '+W.pos;document.getElementById('wdef').textContent=W.d;document.getElementById('wex').textContent='"'+W.e+'"';}
+  if(f.fact){document.getElementById('factx').textContent=FACTS[hourIndex(FACTS.length,5)];}
   if(f.wear) renderWear();
   if(f.countdown) renderCountdowns(k.countdowns||[]);
   if(f.math) startMath(k.math||{}); else stopMath();
